@@ -1,9 +1,23 @@
-radio.setFrequencyBand(0); //0-83
-radio.setTransmitPower(4); //0-7 dBm
+type states = "end" | "running" | "ready"
+let state: states = "ready"
+let actualLight: number = 0
+let referenceLight: number = 0;
+const tresholdLight: number = 30;
 
-radio.setGroup(0); //0-255
+for (let i = 1; i < 6; i += 1) {
+    actualLight += input.lightLevel()
+}
+referenceLight = actualLight / 5;
 
-type States = "ready" | "running" | "finish";
-let state: States = "ready";
+radio.setFrequencyBand(67)  //0-83
+radio.setTransmitPower(4) //0-7 dBm
 
-//todo
+radio.setGroup(67); //0-255
+
+basic.forever(function () {
+    actualLight = input.lightLevel()
+    if (state === "running") {
+        if (referenceLight - actualLight < tresholdLight) { 
+            radio.sendString("end")
+        }
+
